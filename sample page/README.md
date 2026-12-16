@@ -1,85 +1,56 @@
-# 🚀 Daily Task – Home Work
+# HTML Atlas – Complete HTML Tag Reference
 
-**One Day – One Task – Continuous Improvement.**
+HTML Atlas is a modern, responsive, and beginner-friendly website that provides a complete reference guide to HTML tags and elements. It helps web developers and students understand HTML elements, their purposes, syntax, and usage with practical examples.
 
-Welcome to my **Daily Task – Home Work** repository! This repository is dedicated to my daily coding practice, programming exercises, web development tasks, and continuous learning journey.
+## 🚀 Features
 
-## 📌 About This Repository
+- Complete HTML tag reference.
+- 114 HTML elements across 11 categories.
+- Search HTML tags by name, purpose, or example.
+- Filter normal and void elements.
+- Detailed tag descriptions and syntax examples.
+- Copy code snippets with one click.
+- Live HTML preview.
+- Dark and light theme toggle.
+- Responsive design for desktop, tablet, and mobile.
+- Keyboard shortcut: `Ctrl + K` / `Cmd + K`.
+- Modern dashboard-style user interface.
 
-This is my personal coding practice repository, where I regularly upload coding tasks and practical exercises to improve my technical knowledge and development skills.
+## 🛠️ Technologies Used
 
-My main goal is to build a consistent coding habit, learn new concepts, improve problem-solving abilities, and become a skilled Full Stack Web Developer.
+- HTML5
+- CSS3
+- JavaScript (Vanilla JS)
+- Local Storage
 
-## 🎯 Learning Goals
-
-- Improve programming and logical thinking skills.
-- Practice coding every day.
-- Strengthen frontend and backend development knowledge.
-- Explore new technologies and tools.
-- Build small projects and practical applications.
-- Track daily learning progress using GitHub.
-
-## 💻 Technologies & Skills
-
-| Technology | Practice Areas |
-|---|---|
-| HTML5 | Tags, Forms, Tables, Semantic HTML |
-| CSS3 | Flexbox, Grid, Animations, Responsive Design |
-| JavaScript | DOM, Functions, Events, ES6+ |
-| Python | Basics, OOP, Functions, Logic Building |
-| Django | Models, Views, Templates, Authentication |
-| MySQL | Queries, Database Management |
-| SQLite | Database Operations |
-| Git & GitHub | Version Control, Commits, Repository Management |
-
-## 📂 Repository Structure
+## 📂 Project Structure
 
 ```text
-Daily-Task-Home-Work/
+HTML-Atlas/
 │
-├── HTML/
-├── CSS/
-├── JavaScript/
-├── Python/
-├── Django/
-├── Database/
-├── Mini-Projects/
-└── README.md
+└── index.html
 ```
 
-*The folder structure may change as I continue learning and adding new tasks.*
+This is a single-file project. HTML, CSS, and JavaScript are included in one HTML file.
 
-## 📅 Daily Practice
+## 💻 How to Run
 
-I will regularly upload:
+1. Download or clone this repository.
+2. Open the project folder in Visual Studio Code.
+3. Open `index.html`.
+4. Run it using Live Server or open it directly in your browser.
 
-- Daily coding exercises.
-- HTML and CSS practice tasks.
-- JavaScript programming challenges.
-- Python problem-solving exercises.
-- Django practical assignments.
-- Mini projects and experiments.
-- New concepts and learning notes.
+## 🎯 Project Purpose
 
-## 📈 My Learning Philosophy
+The main purpose of HTML Atlas is to make learning HTML easier by providing an organized reference for HTML elements. It is useful for beginners, students, and frontend developers who want to learn or quickly revise HTML tags.
 
-I believe that consistency is more important than perfection. Every small coding task helps me understand something new and improve my development skills.
-
-I will keep learning, practicing, making mistakes, fixing errors, and improving my code every day.
-
-## 👨‍💻 Developer
+## 👨‍💻 Author
 
 **Sudip Kumar Mandal**
 
-- GitHub: [@sudipkmandal-dev](https://github.com/sudipkmandal-dev)
-- LinkedIn: [Connect with me](https://linkedin.com/in/sudipmandal1234)
+- GitHub: [sudipkmandal-dev](https://github.com/sudipkmandal-dev)
+- LinkedIn: [Sudip Mandal](https://linkedin.com/in/sudipmandal1234)
 
-## ⭐ My Commitment
+## 📜 License
 
-**Learn Every Day. Practice Every Day. Improve Every Day.**
-
-If you find this repository useful, feel free to explore it!
-
----
-
-*This repository represents my ongoing journey towards becoming a better developer.*
+This project is open-source and available for educational and learning purposes.
