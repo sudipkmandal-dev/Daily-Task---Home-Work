@@ -1,0 +1,577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daylight — Simple Calendar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+    --bg:#f3f2ee;
+    --card:#ffffff;
+    --text:#252b36;
+    --muted:#969ba5;
+    --line:#eeedf0;
+    --accent:#7568e9;
+    --accent-light:#f0eeff;
+    --shadow:0 25px 80px rgba(36,37,55,.09);
+}
+
+body.dark {
+    --bg:#11141d;
+    --card:#1a1f2c;
+    --text:#f1f2f7;
+    --muted:#8e96a8;
+    --line:#2a3040;
+    --accent:#a195ff;
+    --accent-light:#302c4c;
+    --shadow:0 25px 80px rgba(0,0,0,.25);
+}
+
+* { margin:0;padding:0;box-sizing:border-box; }
+
+body {
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:25px;
+    font-family:'DM Sans',sans-serif;
+    color:var(--text);
+    background:
+        radial-gradient(circle at 15% 15%,rgba(255,192,148,.18),transparent 30%),
+        radial-gradient(circle at 85% 85%,rgba(117,104,233,.15),transparent 30%),
+        var(--bg);
+    transition:background .3s,color .3s;
+}
+
+button { font:inherit;cursor:pointer; }
+
+.calendar {
+    width:100%;
+    max-width:850px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:27px;
+    box-shadow:var(--shadow);
+    padding:32px;
+    overflow:hidden;
+    animation:appear .6s ease both;
+}
+
+.header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:32px;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.logo {
+    width:43px;height:43px;
+    border-radius:15px;
+    display:grid;place-items:center;
+    color:white;
+    font-size:18px;
+    background:linear-gradient(135deg,#ffae82,#f27b8f);
+    box-shadow:0 8px 20px rgba(242,123,143,.25);
+}
+
+.brand h1 {
+    font-family:'Outfit',sans-serif;
+    font-size:22px;
+    letter-spacing:-.8px;
+}
+
+.brand p {
+    font-size:10px;
+    color:var(--muted);
+    margin-top:2px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+}
+
+.header-actions { display:flex;gap:9px; }
+
+.icon-btn {
+    width:39px;height:39px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    color:var(--muted);
+    background:var(--card);
+    transition:.25s;
+}
+
+.icon-btn:hover {
+    color:var(--accent);
+    border-color:var(--accent);
+    transform:translateY(-2px);
+}
+
+.hero {
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:26px;
+}
+
+.month-title {
+    font-family:'Outfit',sans-serif;
+    font-size:37px;
+    font-weight:700;
+    letter-spacing:-1.5px;
+}
+
+.month-subtitle {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:5px;
+}
+
+.today-btn {
+    background:var(--accent-light);
+    color:var(--accent);
+    border:0;
+    border-radius:10px;
+    padding:10px 15px;
+    font-size:11px;
+    font-weight:700;
+    transition:.2s;
+}
+
+.today-btn:hover { transform:translateY(-2px); }
+
+.navigation {
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.nav-btn {
+    width:36px;height:36px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--muted);
+    border-radius:11px;
+    transition:.2s;
+}
+
+.nav-btn:hover {
+    background:var(--accent);
+    color:white;
+    border-color:var(--accent);
+}
+
+.calendar-grid {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+}
+
+.weekday {
+    text-align:center;
+    font-size:10px;
+    font-weight:700;
+    color:var(--muted);
+    padding:14px 0;
+    letter-spacing:1px;
+}
+
+.days {
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:7px;
+}
+
+.day {
+    aspect-ratio:1.15;
+    min-width:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    border:0;
+    background:transparent;
+    border-radius:15px;
+    color:var(--text);
+    font-size:13px;
+    font-weight:600;
+    transition:background .2s,transform .2s,color .2s;
+    animation:fadeUp .35s both;
+}
+
+.day:hover {
+    background:var(--accent-light);
+    color:var(--accent);
+    transform:scale(.96);
+}
+
+.day.other {
+    color:var(--muted);
+    opacity:.38;
+}
+
+.day.today {
+    background:var(--accent);
+    color:white;
+    box-shadow:0 7px 18px rgba(117,104,233,.27);
+}
+
+.day.selected:not(.today) {
+    background:var(--accent-light);
+    color:var(--accent);
+    outline:1px solid var(--accent);
+}
+
+.day.has-event::after {
+    content:"";
+    position:absolute;
+    bottom:9px;
+    width:4px;height:4px;
+    border-radius:50%;
+    background:#f29a72;
+}
+
+.day.today.has-event::after {
+    background:white;
+}
+
+.footer {
+    margin-top:27px;
+    padding-top:21px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.selected-info {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.date-badge {
+    width:46px;height:46px;
+    background:var(--accent-light);
+    color:var(--accent);
+    border-radius:14px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+.date-badge strong {
+    font-family:'Outfit';
+    font-size:19px;
+    line-height:1;
+}
+
+.date-badge span {
+    font-size:8px;
+    text-transform:uppercase;
+    margin-top:3px;
+    font-weight:700;
+}
+
+.selected-text h3 {
+    font-size:12px;
+    font-weight:700;
+}
+
+.selected-text p {
+    color:var(--muted);
+    font-size:10px;
+    margin-top:4px;
+}
+
+.time {
+    color:var(--muted);
+    font-size:12px;
+    font-weight:600;
+    text-align:right;
+}
+
+.time strong {
+    color:var(--text);
+    font-family:'Outfit';
+    font-size:20px;
+    display:block;
+    margin-bottom:3px;
+}
+
+@keyframes appear {
+    from { opacity:0;transform:translateY(20px) scale(.98); }
+    to { opacity:1;transform:translateY(0) scale(1); }
+}
+
+@keyframes fadeUp {
+    from { opacity:0;transform:translateY(5px); }
+    to { opacity:1;transform:translateY(0); }
+}
+
+@media(max-width:600px) {
+    body { padding:12px; }
+    .calendar { padding:20px 15px;border-radius:21px; }
+    .header { margin-bottom:27px; }
+    .brand h1 { font-size:19px; }
+    .logo { width:39px;height:39px; }
+    .month-title { font-size:30px; }
+    .hero { align-items:center; }
+    .days { gap:3px; }
+    .day { border-radius:11px;font-size:12px; }
+    .weekday { font-size:9px; }
+    .footer { margin-top:20px; }
+}
+
+@media(max-width:360px) {
+    .calendar { padding:17px 10px; }
+    .month-title { font-size:26px; }
+    .day { font-size:11px; }
+    .today-btn { padding:9px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calendar">
+
+    <header class="header">
+        <div class="brand">
+            <div class="logo"><i class="fa-regular fa-calendar"></i></div>
+            <div>
+                <h1>Daylight.</h1>
+                <p>Make every day count</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <h2 class="month-title" id="monthTitle">January 2026</h2>
+            <p class="month-subtitle" id="monthSubtitle">A fresh month, a fresh beginning.</p>
+        </div>
+
+        <div class="navigation">
+            <button class="today-btn" id="todayBtn">Today</button>
+            <button class="nav-btn" id="prevBtn" aria-label="Previous month">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn" aria-label="Next month">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <div class="calendar-grid">
+        <div class="weekday">SUN</div>
+        <div class="weekday">MON</div>
+        <div class="weekday">TUE</div>
+        <div class="weekday">WED</div>
+        <div class="weekday">THU</div>
+        <div class="weekday">FRI</div>
+        <div class="weekday">SAT</div>
+    </div>
+
+    <div class="days" id="days"></div>
+
+    <footer class="footer">
+        <div class="selected-info">
+            <div class="date-badge">
+                <strong id="selectedNumber">16</strong>
+                <span id="selectedMonth">Dec</span>
+            </div>
+            <div class="selected-text">
+                <h3 id="selectedDay">Wednesday</h3>
+                <p id="selectedFullDate">December 16, 2026</p>
+            </div>
+        </div>
+
+        <div class="time">
+            <strong id="clock">00:00:00</strong>
+            <span id="timezone">Local time</span>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+let currentDate = new Date(today);
+let selectedDate = new Date(today);
+
+// Example dates with small event indicators.
+// Add more dates in YYYY-MM-DD format if needed.
+const eventDates = [
+    "2026-12-20",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-31"
+];
+
+function formatDate(date,options) {
+    return date.toLocaleDateString("en-US",options);
+}
+
+function dateKey(date) {
+    const y=date.getFullYear();
+    const m=String(date.getMonth()+1).padStart(2,"0");
+    const d=String(date.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+}
+
+function renderCalendar() {
+    const year=currentDate.getFullYear();
+    const month=currentDate.getMonth();
+
+    $("monthTitle").textContent=formatDate(currentDate,{
+        month:"long",year:"numeric"
+    });
+
+    $("monthSubtitle").textContent=
+        `Explore ${formatDate(currentDate,{month:"long"})} and make it yours.`;
+
+    const firstDay=new Date(year,month,1);
+    const startDay=firstDay.getDay();
+    const daysInMonth=new Date(year,month+1,0).getDate();
+    const daysInPreviousMonth=new Date(year,month,0).getDate();
+
+    const totalCells=Math.ceil((startDay+daysInMonth)/7)*7;
+    const container=$("days");
+    container.innerHTML="";
+
+    for(let i=0;i<totalCells;i++) {
+        let date;
+        let isOther=false;
+
+        if(i<startDay) {
+            date=new Date(year,month-1,daysInPreviousMonth-startDay+i+1);
+            isOther=true;
+        } else if(i>=startDay+daysInMonth) {
+            date=new Date(year,month+1,i-startDay-daysInMonth+1);
+            isOther=true;
+        } else {
+            date=new Date(year,month,i-startDay+1);
+        }
+
+        const btn=document.createElement("button");
+        btn.className="day";
+        btn.textContent=date.getDate();
+
+        if(isOther) btn.classList.add("other");
+        if(dateKey(date)===dateKey(today)) btn.classList.add("today");
+        if(dateKey(date)===dateKey(selectedDate)) btn.classList.add("selected");
+        if(eventDates.includes(dateKey(date))) btn.classList.add("has-event");
+
+        btn.style.animationDelay=`${i*0.008}s`;
+
+        btn.setAttribute("aria-label",formatDate(date,{
+            weekday:"long",month:"long",day:"numeric",year:"numeric"
+        }));
+
+        btn.addEventListener("click",()=>{
+            selectedDate=new Date(date);
+            if(isOther) currentDate=new Date(date);
+            renderCalendar();
+            updateSelectedDate();
+        });
+
+        container.appendChild(btn);
+    }
+
+    updateSelectedDate();
+}
+
+function updateSelectedDate() {
+    $("selectedNumber").textContent=selectedDate.getDate();
+
+    $("selectedMonth").textContent=formatDate(selectedDate,{
+        month:"short"
+    });
+
+    $("selectedDay").textContent=formatDate(selectedDate,{
+        weekday:"long"
+    });
+
+    $("selectedFullDate").textContent=formatDate(selectedDate,{
+        month:"long",day:"numeric",year:"numeric"
+    });
+}
+
+function goToday() {
+    currentDate=new Date(today);
+    selectedDate=new Date(today);
+    renderCalendar();
+}
+
+$("prevBtn").addEventListener("click",()=>{
+    currentDate.setMonth(currentDate.getMonth()-1);
+    renderCalendar();
+});
+
+$("nextBtn").addEventListener("click",()=>{
+    currentDate.setMonth(currentDate.getMonth()+1);
+    renderCalendar();
+});
+
+$("todayBtn").addEventListener("click",goToday);
+
+$("themeBtn").addEventListener("click",()=>{
+    document.body.classList.toggle("dark");
+    const isDark=document.body.classList.contains("dark");
+
+    localStorage.setItem("daylight-theme",isDark?"dark":"light");
+
+    $("themeBtn").innerHTML=isDark
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
+});
+
+if(localStorage.getItem("daylight-theme")==="dark") {
+    document.body.classList.add("dark");
+    $("themeBtn").innerHTML='<i class="fa-solid fa-sun"></i>';
+}
+
+function updateClock() {
+    const now=new Date();
+    $("clock").textContent=now.toLocaleTimeString("en-US",{
+        hour:"2-digit",
+        minute:"2-digit",
+        second:"2-digit",
+        hour12:true
+    });
+
+    $("timezone").textContent=
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time";
+}
+
+updateClock();
+setInterval(updateClock,1000);
+renderCalendar();
+</script>
+
+</body>
+</html>
