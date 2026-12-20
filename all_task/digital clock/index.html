@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ChronoX - Digital Clock</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+ --bg:#080b16;--panel:#11182a;--panel2:#151e33;
+ --text:#f4f5ff;--muted:#929bb2;--accent:#8b6cff;
+ --cyan:#39d9f2;--border:#ffffff12;
+}
+body.light{
+ --bg:#f0f2fa;--panel:#fff;--panel2:#f5f3ff;
+ --text:#20243b;--muted:#7c8298;--accent:#7553e8;
+ --cyan:#079db9;--border:#00000012;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:var(--bg);color:var(--text);font-family:Inter,sans-serif;
+ min-height:100vh;transition:.3s;
+ background-image:radial-gradient(ellipse at 50% 0%,#7957f51a,transparent 55%);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1200px;margin:auto;padding:30px 25px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;color:white;
+ background:linear-gradient(135deg,#7657ed,#a98bff);
+ font-size:20px;box-shadow:0 5px 25px #7957f544;
+}
+.logo h2{font-size:19px;letter-spacing:-.7px}
+.logo span{color:var(--accent)}
+.logo small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.header-actions{display:flex;gap:10px}
+.icon-btn{
+ width:42px;height:42px;border-radius:12px;
+ border:1px solid var(--border);background:var(--panel);
+ color:var(--text);
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hero{text-align:center;padding:28px 10px 35px}
+.eyebrow{
+ display:inline-flex;align-items:center;gap:8px;
+ color:var(--cyan);font-size:11px;letter-spacing:2px;
+ font-weight:700;margin-bottom:20px;
+}
+.live-dot{width:7px;height:7px;background:#36e6a1;border-radius:50%;box-shadow:0 0 12px #36e6a1}
+.clock-box{
+ max-width:850px;margin:auto;padding:45px 15px 35px;
+ border:1px solid var(--border);border-radius:25px;
+ background:linear-gradient(145deg,var(--panel),var(--panel2));
+ box-shadow:0 25px 80px #0002;position:relative;overflow:hidden;
+}
+.clock-box:before{
+ content:"";position:absolute;top:-120px;left:30%;
+ width:350px;height:180px;background:#8061ff25;
+ filter:blur(75px);pointer-events:none;
+}
+.time{
+ position:relative;font-family:Orbitron,sans-serif;
+ font-size:clamp(45px,10vw,105px);font-weight:700;
+ letter-spacing:4px;line-height:1.25;
+ font-variant-numeric:tabular-nums;
+ text-shadow:0 0 35px #9476ff35;
+}
+.time .colon{color:var(--accent);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.ampm{font-family:Inter,sans-serif;font-size:16px;color:var(--cyan);letter-spacing:2px}
+.date{margin-top:18px;color:var(--muted);font-size:14px}
+.timezone{
+ display:inline-flex;align-items:center;gap:8px;
+ margin-top:25px;padding:9px 14px;border-radius:30px;
+ background:var(--bg);color:var(--muted);font-size:11px;
+}
+.timezone select{
+ background:transparent;border:0;outline:0;color:var(--text);
+ font-size:11px;max-width:180px;
+}
+.timezone option{color:#222}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:15px;margin:22px 0 30px;
+}
+.stat{
+ padding:19px;background:var(--panel);
+ border:1px solid var(--border);border-radius:15px;
+ display:flex;align-items:center;gap:14px;
+}
+.stat-icon{
+ width:43px;height:43px;border-radius:12px;
+ display:grid;place-items:center;background:#8b6cff19;
+ color:var(--accent);font-size:17px;
+}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
+.stat strong{font-size:15px;font-weight:700}
+.section-title{font-size:17px;margin-bottom:17px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.tool-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:22px;
+}
+.tool-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.tool-head h3{font-size:14px}
+.tool-head i{color:var(--accent);font-size:18px}
+.tool-display{
+ text-align:center;font-family:Orbitron,sans-serif;
+ font-size:31px;font-weight:600;padding:19px 0;
+ font-variant-numeric:tabular-nums;
+}
+.tool-buttons{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.btn{
+ padding:10px 15px;border:0;border-radius:9px;
+ background:var(--accent);color:white;font-size:11px;font-weight:600;
+}
+.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn:hover{filter:brightness(1.12)}
+.timer-inputs{display:flex;justify-content:center;gap:8px;margin:10px 0 15px}
+.timer-inputs input{
+ width:65px;padding:11px 5px;text-align:center;
+ border:1px solid var(--border);border-radius:8px;
+ background:var(--bg);color:var(--text);outline:none;
+}
+.timer-inputs label{font-size:9px;color:var(--muted);display:block;text-align:center;margin-bottom:5px}
+.alarm-form{display:flex;gap:8px;margin:15px 0}
+.alarm-form input{
+ flex:1;min-width:0;background:var(--bg);color:var(--text);
+ border:1px solid var(--border);border-radius:8px;padding:11px;
+}
+.alarm-list{max-height:110px;overflow:auto}
+.alarm-item{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:9px 0;border-bottom:1px solid var(--border);font-size:11px;
+}
+.alarm-item button{background:none;border:0;color:#f16b7a;padding:5px}
+.footer{text-align:center;padding:35px 10px 10px;color:var(--muted);font-size:10px}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+ background:#26243b;color:white;padding:13px 20px;
+ border-radius:10px;font-size:12px;opacity:0;transition:.3s;
+ pointer-events:none;z-index:20;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.tools{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){
+ .app{padding:20px 14px}
+ .hero{padding-top:15px}
+ .clock-box{padding:40px 8px}
+ .time{letter-spacing:1px}
+ .stats{gap:8px}
+ .stat{padding:12px 8px;gap:7px;flex-direction:column;text-align:center}
+ .stat-icon{width:35px;height:35px}
+ .stat strong{font-size:12px}
+ .tools{grid-template-columns:1fr}
+ header{margin-bottom:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">
+  <div class="logo-icon"><i class="fa-regular fa-clock"></i></div>
+  <div>
+   <h2>Chrono<span>X.</span></h2>
+   <small>TIME MANAGEMENT STUDIO</small>
+  </div>
+ </div>
+ <div class="header-actions">
+  <button class="icon-btn" id="formatBtn" title="Change time format">12H</button>
+  <button class="icon-btn" id="themeBtn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+  <button class="icon-btn" id="fullBtn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow"><span class="live-dot"></span> LIVE DIGITAL CLOCK</div>
+ <div class="clock-box">
+  <div class="time">
+   <span id="hours">00</span><span class="colon">:</span><span id="minutes">00</span><span class="colon">:</span><span id="seconds">00</span>
+   <span class="ampm" id="ampm">AM</span>
+  </div>
+  <div class="date" id="date">Loading date...</div>
+  <div class="timezone">
+   <i class="fa-solid fa-globe"></i>
+   <select id="timezone">
+    <option value="Asia/Kolkata">Kolkata (IST)</option>
+    <option value="Asia/Dubai">Dubai</option>
+    <option value="Asia/Tokyo">Tokyo</option>
+    <option value="Asia/Singapore">Singapore</option>
+    <option value="Europe/London">London</option>
+    <option value="Europe/Paris">Paris</option>
+    <option value="America/New_York">New York</option>
+    <option value="America/Los_Angeles">Los Angeles</option>
+    <option value="Australia/Sydney">Sydney</option>
+    <option value="UTC">UTC</option>
+   </select>
+  </div>
+ </div>
+</section>
+
+<section class="stats">
+ <div class="stat">
+  <div class="stat-icon"><i class="fa-regular fa-calendar"></i></div>
+  <div><small>DAY OF YEAR</small><strong id="dayYear">---</strong></div>
+ </div>
+ <div class="stat">
+  <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+  <div><small>WEEK NUMBER</small><strong id="week">---</strong></div>
+ </div>
+ <div class="stat">
+  <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+  <div><small>TIME ZONE</small><strong id="zoneName">IST</strong></div>
+ </div>
+</section>
+
+<h3 class="section-title">Productivity Tools</h3>
+<section class="tools">
+
+ <div class="tool-card">
+  <div class="tool-head"><h3>Stopwatch</h3><i class="fa-solid fa-stopwatch"></i></div>
+  <div class="tool-display" id="stopDisplay">00:00:00</div>
+  <div class="tool-buttons">
+   <button class="btn" id="startStop">Start</button>
+   <button class="btn secondary" id="lapBtn">Lap</button>
+   <button class="btn secondary" id="resetStop">Reset</button>
+  </div>
+  <div id="laps" style="margin-top:12px;max-height:100px;overflow:auto;font-size:10px;color:var(--muted)"></div>
+ </div>
+
+ <div class="tool-card">
+  <div class="tool-head"><h3>Countdown Timer</h3><i class="fa-solid fa-hourglass-start"></i></div>
+  <div class="tool-display" id="timerDisplay">00:00:00</div>
+  <div class="timer-inputs">
+   <div><label>HOURS</label><input id="th" type="number" min="0" max="99" placeholder="00"></div>
+   <div><label>MINUTES</label><input id="tm" type="number" min="0" max="59" placeholder="00"></div>
+   <div><label>SECONDS</label><input id="ts" type="number" min="0" max="59" placeholder="00"></div>
+  </div>
+  <div class="tool-buttons">
+   <button class="btn" id="startTimer">Start</button>
+   <button class="btn secondary" id="resetTimer">Reset</button>
+  </div>
+ </div>
+
+ <div class="tool-card">
+  <div class="tool-head"><h3>Alarm Clock</h3><i class="fa-solid fa-bell"></i></div>
+  <div class="tool-display" style="font-size:23px">Set Your Alarm</div>
+  <div class="alarm-form">
+   <input type="time" id="alarmTime">
+   <button class="btn" id="addAlarm">Add</button>
+  </div>
+  <div class="alarm-list" id="alarmList"></div>
+ </div>
+
+</section>
+
+<div class="footer">
+ <p>CHRONOX © 2026 · Make Every Second Count.</p>
+ <p style="margin-top:7px">Designed for productivity and precision.</p>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let is24 = false;
+let timezone = 'Asia/Kolkata';
+
+function notify(message){
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
+ setTimeout(()=>$('toast').classList.remove('show'),2300);
+}
+
+function getParts(date,zone){
+ const parts = new Intl.DateTimeFormat('en-GB',{
+  timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',
+  hourCycle:'h23'
+ }).formatToParts(date);
+ return Object.fromEntries(parts.map(p=>[p.type,p.value]));
+}
+
+function updateClock(){
+ const now=new Date();
+ const p=getParts(now,timezone);
+ let h=Number(p.hour);
+ const ampm=h>=12?'PM':'AM';
+ if(!is24) h=h%12||12;
+
+ $('hours').textContent=String(h).padStart(2,'0');
+ $('minutes').textContent=p.minute;
+ $('seconds').textContent=p.second;
+ $('ampm').textContent=is24?'':ampm;
+
+ const dateParts=new Intl.DateTimeFormat('en-US',{
+  timeZone:timezone,weekday:'long',month:'long',day:'numeric',year:'numeric'
+ }).format(now);
+ $('date').textContent=dateParts;
+
+ const yearStart=new Date(now.getFullYear(),0,1);
+ const day=Math.floor((now-yearStart)/86400000)+1;
+ $('dayYear').textContent=day+' / 365';
+
+ const jan4=new Date(Date.UTC(now.getFullYear(),0,4));
+ const dayOfWeek=jan4.getUTCDay()||7;
+ const week1=new Date(jan4);
+ week1.setUTCDate(jan4.getUTCDate()-(dayOfWeek-1));
+ const current=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+ const week=Math.ceil(((current-week1)/86400000+1)/7);
+ $('week').textContent='Week '+week;
+
+ const zoneParts=new Intl.DateTimeFormat('en-US',{
+  timeZone:timezone,timeZoneName:'short'
+ }).formatToParts(now);
+ const zoneName=zoneParts.find(x=>x.type==='timeZoneName')?.value||timezone;
+ $('zoneName').textContent=zoneName;
+}
+
+$('timezone').onchange=e=>{
+ timezone=e.target.value;
+ updateClock();
+ notify('Time zone changed!');
+};
+
+$('formatBtn').onclick=()=>{
+ is24=!is24;
+ $('formatBtn').textContent=is24?'24H':'12H';
+ updateClock();
+};
+
+$('themeBtn').onclick=()=>{
+ document.body.classList.toggle('light');
+ const light=document.body.classList.contains('light');
+ $('themeBtn').innerHTML=`<i class="fa-solid fa-${light?'sun':'moon'}"></i>`;
+ localStorage.setItem('chronox_theme',light?'light':'dark');
+};
+
+$('fullBtn').onclick=async()=>{
+ try{
+  if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch{notify('Fullscreen is not available.')}
+};
+document.addEventListener('fullscreenchange',()=>{
+ $('fullBtn').innerHTML=`<i class="fa-solid fa-${document.fullscreenElement?'compress':'expand'}"></i>`;
+});
+
+// STOPWATCH
+let swStart=0,swElapsed=0,swInterval=null,lapCount=0;
+function swFormat(ms){
+ const total=Math.floor(ms/1000);
+ const h=Math.floor(total/3600);
+ const m=Math.floor(total%3600/60);
+ const s=total%60;
+ const cs=Math.floor(ms%1000/10);
+ return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')+'.'+String(cs).padStart(2,'0');
+}
+function updateStopwatch(){
+ $('stopDisplay').textContent=swFormat(swElapsed+(swInterval?Date.now()-swStart:0));
+}
+$('startStop').onclick=()=>{
+ if(swInterval){
+  swElapsed+=Date.now()-swStart;
+  clearInterval(swInterval);swInterval=null;
+  $('startStop').textContent='Resume';
+ }else{
+  swStart=Date.now();
+  swInterval=setInterval(updateStopwatch,30);
+  $('startStop').textContent='Pause';
+ }
+ updateStopwatch();
+};
+$('resetStop').onclick=()=>{
+ clearInterval(swInterval);swInterval=null;swElapsed=0;lapCount=0;
+ $('startStop').textContent='Start';
+ $('laps').innerHTML='';updateStopwatch();
+};
+$('lapBtn').onclick=()=>{
+ if(!swInterval&&!swElapsed)return notify('Start the stopwatch first.');
+ lapCount++;
+ const value=swFormat(swElapsed+(swInterval?Date.now()-swStart:0));
+ $('laps').innerHTML=`<div style="padding:6px 0;border-bottom:1px solid var(--border)">Lap ${lapCount} <span style="float:right">${value}</span></div>`+$('laps').innerHTML;
+};
+
+// COUNTDOWN TIMER
+let timerInterval=null,timerEnd=0,remaining=0;
+function timerFormat(sec){
+ const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+ return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function updateTimer(){
+ remaining=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+ $('timerDisplay').textContent=timerFormat(remaining);
+ if(remaining<=0){
+  clearInterval(timerInterval);timerInterval=null;
+  notify('⏰ Countdown completed!');
+  $('startTimer').textContent='Start';
+  $('timerDisplay').style.color='#36d99a';
+ }
+}
+$('startTimer').onclick=()=>{
+ if(timerInterval){
+  clearInterval(timerInterval);timerInterval=null;
+  remaining=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+  $('startTimer').textContent='Resume';return;
+ }
+ if(remaining<=0){
+  const h=Number($('th').value)||0;
+  const m=Number($('tm').value)||0;
+  const s=Number($('ts').value)||0;
+  remaining=h*3600+m*60+s;
+ }
+ if(!remaining||remaining<0)return notify('Enter a valid time!');
+ timerEnd=Date.now()+remaining*1000;
+ $('timerDisplay').style.color='var(--text)';
+ $('startTimer').textContent='Pause';
+ timerInterval=setInterval(updateTimer,200);
+ updateTimer();
+};
+$('resetTimer').onclick=()=>{
+ clearInterval(timerInterval);timerInterval=null;remaining=0;
+ $('startTimer').textContent='Start';
+ $('timerDisplay').style.color='var(--text)';
+ $('timerDisplay').textContent='00:00:00';
+ ['th','tm','ts'].forEach(id=>$(id).value='');
+};
+
+// ALARM
+let alarms=JSON.parse(localStorage.getItem('chronox_alarms')||'[]');
+function saveAlarms(){
+ localStorage.setItem('chronox_alarms',JSON.stringify(alarms));
+}
+function renderAlarms(){
+ $('alarmList').innerHTML=alarms.length?alarms.map((a,i)=>`
+  <div class="alarm-item">
+   <span><i class="fa-regular fa-bell" style="color:var(--accent);margin-right:8px"></i>${a.time}</span>
+   <button onclick="removeAlarm(${i})"><i class="fa-solid fa-trash"></i></button>
+  </div>`).join(''):'<p style="color:var(--muted);text-align:center;font-size:10px">No alarms set</p>';
+}
+function removeAlarm(i){
+ alarms.splice(i,1);saveAlarms();renderAlarms();
+}
+$('addAlarm').onclick=()=>{
+ const time=$('alarmTime').value;
+ if(!time)return notify('Please select an alarm time.');
+ if(alarms.some(a=>a.time===time))return notify('Alarm already exists.');
+ alarms.push({time,last:''});
+ saveAlarms();renderAlarms();$('alarmTime').value='';
+ notify('Alarm added successfully!');
+};
+function checkAlarms(){
+ const p=getParts(new Date(),timezone);
+ const current=p.hour+':'+p.minute;
+ alarms.forEach(a=>{
+  if(a.time===current && a.last!==current){
+   a.last=current;
+   notify('🔔 Alarm! It is '+current);
+   try{const audio=new Audio('https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg');audio.play().catch(()=>{});}catch{}
+  }
+  if(a.last && a.last!==current)a.last='';
+ });
+ saveAlarms();
+}
+
+// Initialize
+if(localStorage.getItem('chronox_theme')==='light'){
+ document.body.classList.add('light');
+ $('themeBtn').innerHTML='<i class="fa-solid fa-sun"></i>';
+}
+updateClock();
+renderAlarms();
+setInterval(updateClock,250);
+setInterval(checkAlarms,1000);
+</script>
+</body>
+</html>

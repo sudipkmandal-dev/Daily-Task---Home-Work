@@ -1,0 +1,532 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeMaster - Typing Speed Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+ --bg:#0c1020;--panel:#141b2e;--panel2:#1b2440;
+ --text:#f4f5ff;--muted:#929bb4;--accent:#8b70ff;
+ --cyan:#45d9ed;--green:#39dba0;--red:#ff647c;
+ --border:#ffffff12;
+}
+body.light{
+ --bg:#f2f4fa;--panel:#fff;--panel2:#e9eafa;
+ --text:#20243a;--muted:#858ba0;--accent:#7456e9;
+ --cyan:#149cb8;--green:#159c70;--red:#dc4e67;
+ --border:#00000012;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:var(--bg);color:var(--text);
+ font-family:Inter,sans-serif;min-height:100vh;
+ transition:.25s;
+ background-image:radial-gradient(ellipse at 50% 0%,#7657e91b,transparent 55%);
+}
+button,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:28px 24px}
+header{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-icon{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;color:white;
+ background:linear-gradient(135deg,#7957f5,#ae91ff);
+ box-shadow:0 5px 20px #7957f544;font-size:19px;
+}
+.brand h2{font-size:19px;letter-spacing:-.8px}
+.brand h2 span{color:var(--accent)}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:4px}
+.header-actions{display:flex;gap:9px}
+.icon-btn{
+ width:40px;height:40px;border-radius:11px;
+ background:var(--panel);border:1px solid var(--border);color:var(--text);
+}
+.hero{text-align:center;margin:55px 0 34px}
+.eyebrow{
+ color:var(--cyan);font-size:10px;letter-spacing:2px;
+ font-weight:700;margin-bottom:14px;
+}
+.hero h1{font-size:clamp(30px,5vw,45px);letter-spacing:-2px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.7}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin-bottom:23px;
+}
+.stat{
+ padding:17px;background:var(--panel);
+ border:1px solid var(--border);border-radius:13px;
+}
+.stat-label{font-size:10px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.stat-label i{color:var(--accent)}
+.stat-value{font-size:27px;font-weight:700;margin-top:12px;letter-spacing:-1px}
+.stat-value small{font-size:11px;color:var(--muted);font-weight:500}
+.test-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:18px;padding:24px;
+ box-shadow:0 15px 45px #0002;
+}
+.toolbar{
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:15px;margin-bottom:24px;
+}
+.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.group-label{font-size:10px;color:var(--muted);margin-right:3px}
+.option{
+ background:var(--panel2);border:1px solid var(--border);
+ border-radius:8px;padding:9px 12px;color:var(--muted);font-size:10px;
+}
+.option.active{background:var(--accent);color:white;border-color:var(--accent)}
+.select{
+ padding:9px 12px;border-radius:8px;
+ border:1px solid var(--border);background:var(--panel2);
+ color:var(--text);font-size:10px;outline:0;
+}
+.timer-area{text-align:center;margin:20px 0 24px}
+.timer{
+ font-size:38px;font-weight:800;color:var(--accent);
+ font-variant-numeric:tabular-nums;letter-spacing:-1px;
+}
+.timer-label{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:5px}
+.progress{height:4px;background:var(--panel2);border-radius:20px;overflow:hidden;margin:0 0 24px}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .15s}
+.typing-area{
+ min-height:175px;padding:23px;
+ background:var(--bg);border:1px solid var(--border);
+ border-radius:13px;position:relative;cursor:text;
+}
+.text-display{
+ font-family:"Fira Mono",monospace;
+ font-size:17px;line-height:2.15;
+ letter-spacing:.2px;word-break:break-word;
+ color:var(--muted);user-select:none;
+}
+.text-display span.correct{color:var(--green)}
+.text-display span.incorrect{
+ color:var(--red);background:#ff647c20;border-radius:3px;
+}
+.text-display span.current{
+ position:relative;
+}
+.text-display span.current:before{
+ content:"";position:absolute;left:-1px;top:3px;bottom:0;
+ width:2px;background:var(--cyan);
+ animation:blink 1s infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.hidden-input{
+ position:absolute;opacity:0;width:1px;height:1px;
+ left:0;bottom:0;pointer-events:none;
+}
+.test-hint{text-align:center;font-size:10px;color:var(--muted);margin-top:12px}
+.test-actions{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap;margin-top:23px;
+}
+.primary{
+ border:0;background:var(--accent);color:white;
+ border-radius:9px;padding:12px 18px;font-size:11px;font-weight:700;
+}
+.secondary{
+ background:var(--panel2);border:1px solid var(--border);
+ color:var(--text);border-radius:9px;padding:11px 15px;font-size:11px;
+}
+.primary:hover{filter:brightness(1.12)}
+.results{
+ display:none;margin-top:20px;padding:25px;
+ border-radius:17px;background:var(--panel);
+ border:1px solid var(--border);
+}
+.results.show{display:block}
+.result-heading{text-align:center;margin-bottom:25px}
+.result-heading i{font-size:33px;color:#e9b84c;margin-bottom:12px}
+.result-heading h2{font-size:22px}
+.result-heading p{font-size:11px;color:var(--muted);margin-top:7px}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.result-item{
+ background:var(--panel2);padding:17px;border-radius:11px;text-align:center;
+}
+.result-item strong{font-size:25px;display:block;margin-bottom:6px}
+.result-item small{font-size:9px;color:var(--muted)}
+.result-actions{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.history{margin-top:25px}
+.history h3{font-size:15px;margin-bottom:14px}
+.history-row{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:13px 15px;background:var(--panel);
+ border:1px solid var(--border);border-radius:10px;
+ font-size:10px;margin-bottom:8px;
+}
+.history-row span{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+footer{text-align:center;padding:35px 0 10px;color:var(--muted);font-size:10px}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+ background:#27243e;color:white;padding:12px 18px;
+ border-radius:9px;font-size:11px;opacity:0;transition:.3s;z-index:10;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){
+ .app{padding:20px 13px}
+ .hero{margin:38px 0 25px}
+ .stats{grid-template-columns:1fr 1fr;gap:9px}
+ .stat{padding:13px}
+ .stat-value{font-size:23px}
+ .test-card{padding:15px}
+ .typing-area{padding:15px;min-height:200px}
+ .text-display{font-size:14px;line-height:2.1}
+ .toolbar{align-items:flex-start}
+ .result-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="brand">
+  <div class="brand-icon"><i class="fa-solid fa-keyboard"></i></div>
+  <div>
+   <h2>Type<span>Master.</span></h2>
+   <small>IMPROVE YOUR TYPING SKILLS</small>
+  </div>
+ </div>
+ <div class="header-actions">
+  <button class="icon-btn" id="themeBtn" title="Toggle theme">
+   <i class="fa-solid fa-moon"></i>
+  </button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">✦ THE ULTIMATE TYPING EXPERIENCE</div>
+ <h1>Master Your <span>Typing Speed.</span></h1>
+ <p>Test your speed, improve your accuracy, and become a faster typist.<br>Every keystroke takes you one step further.</p>
+</section>
+
+<section class="stats">
+ <div class="stat">
+  <div class="stat-label"><i class="fa-solid fa-bolt"></i> CURRENT WPM</div>
+  <div class="stat-value" id="wpm">0</div>
+ </div>
+ <div class="stat">
+  <div class="stat-label"><i class="fa-solid fa-bullseye"></i> ACCURACY</div>
+  <div class="stat-value" id="accuracy">100<small>%</small></div>
+ </div>
+ <div class="stat">
+  <div class="stat-label"><i class="fa-solid fa-check-double"></i> CHARACTERS</div>
+  <div class="stat-value" id="chars">0</div>
+ </div>
+ <div class="stat">
+  <div class="stat-label"><i class="fa-solid fa-trophy"></i> PERSONAL BEST</div>
+  <div class="stat-value" id="best">0<small> WPM</small></div>
+ </div>
+</section>
+
+<section class="test-card">
+ <div class="toolbar">
+  <div class="group">
+   <span class="group-label">TIME</span>
+   <button class="option active" data-time="15">15s</button>
+   <button class="option" data-time="30">30s</button>
+   <button class="option" data-time="60">60s</button>
+   <button class="option" data-time="120">120s</button>
+  </div>
+  <div class="group">
+   <span class="group-label">LEVEL</span>
+   <select class="select" id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="medium" selected>Medium</option>
+    <option value="hard">Hard</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="timer-area">
+  <div class="timer" id="timer">15</div>
+  <div class="timer-label">SECONDS REMAINING</div>
+ </div>
+ <div class="progress"><div class="progress-bar" id="progress"></div></div>
+
+ <div class="typing-area" id="typingArea">
+  <div class="text-display" id="textDisplay"></div>
+  <textarea class="hidden-input" id="typingInput" spellcheck="false"
+   autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+ </div>
+ <div class="test-hint" id="hint">
+  <i class="fa-solid fa-keyboard"></i> Click the text area and start typing.
+ </div>
+
+ <div class="test-actions">
+  <div class="group">
+   <span class="group-label">LIVE TEST</span>
+   <span style="font-size:10px;color:var(--green)"><i class="fa-solid fa-circle" style="font-size:6px"></i> Ready</span>
+  </div>
+  <button class="secondary" id="restartBtn"><i class="fa-solid fa-rotate-right"></i> Restart Test</button>
+ </div>
+</section>
+
+<section class="results" id="results">
+ <div class="result-heading">
+  <i class="fa-solid fa-trophy"></i>
+  <h2>Test Completed!</h2>
+  <p>Great effort! Here is your typing performance.</p>
+ </div>
+ <div class="result-grid">
+  <div class="result-item"><strong id="finalWpm">0</strong><small>WORDS PER MINUTE</small></div>
+  <div class="result-item"><strong id="finalAccuracy">0%</strong><small>ACCURACY</small></div>
+  <div class="result-item"><strong id="finalChars">0</strong><small>CHARACTERS</small></div>
+  <div class="result-item"><strong id="finalErrors">0</strong><small>ERRORS</small></div>
+ </div>
+ <div class="result-actions">
+  <button class="primary" id="againBtn"><i class="fa-solid fa-rotate-right"></i> Try Again</button>
+ </div>
+</section>
+
+<section class="history">
+ <h3><i class="fa-solid fa-chart-line" style="color:var(--accent)"></i> Recent Performance</h3>
+ <div id="historyList"></div>
+</section>
+
+<footer>TYPEMASTER © 2026 · Practice daily. Type confidently.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const passages={
+ easy:[
+  "The sun shines brightly in the sky. Birds sing in the trees and the world feels peaceful. A new day brings new chances to learn and grow.",
+  "Learning new skills takes time and effort. Practice every day and stay focused on your goals. Small steps can lead to great success.",
+  "I enjoy reading books and learning new things. Knowledge helps us understand the world and make better decisions every day."
+ ],
+ medium:[
+  "Technology has changed the way people communicate, work, and learn. Modern tools help us solve problems faster and connect with people around the world.",
+  "Success is not always about working harder. It is also about making smart decisions, building good habits, and staying consistent with your daily efforts.",
+  "A great developer does not simply write code. They understand problems, think about solutions, and create useful experiences for people."
+ ],
+ hard:[
+  "JavaScript enables developers to build interactive applications, manipulate dynamic content, and manage asynchronous operations through promises and event-driven programming.",
+  "Consistency, discipline, and deliberate practice are essential components of professional growth. Measuring performance allows individuals to identify weaknesses and improve efficiently.",
+  "Modern software engineering requires problem-solving abilities, logical thinking, clean architecture, security awareness, and a commitment to continuous learning."
+ ]
+};
+
+let duration=15;
+let remaining=15;
+let started=false;
+let finished=false;
+let startTime=0;
+let interval=null;
+let target='';
+let typed='';
+let correct=0;
+let errors=0;
+
+function notify(message){
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
+ setTimeout(()=>$('toast').classList.remove('show'),2000);
+}
+
+function bestScore(){
+ return Number(localStorage.getItem('typemaster_best')||0);
+}
+function renderBest(){
+ $('best').innerHTML=bestScore()+'<small> WPM</small>';
+}
+
+function newPassage(){
+ const level=$('difficulty').value;
+ const options=passages[level];
+ return options[Math.floor(Math.random()*options.length)];
+}
+
+function initTest(){
+ clearInterval(interval);
+ started=false;
+ finished=false;
+ remaining=duration;
+ typed='';
+ correct=0;
+ errors=0;
+ target=newPassage();
+
+ $('typingInput').value='';
+ $('timer').textContent=duration;
+ $('wpm').textContent='0';
+ $('accuracy').innerHTML='100<small>%</small>';
+ $('chars').textContent='0';
+ $('progress').style.width='0%';
+ $('results').classList.remove('show');
+ $('hint').innerHTML='<i class="fa-solid fa-keyboard"></i> Click the text area and start typing.';
+
+ renderText();
+ $('typingInput').disabled=false;
+ $('typingArea').style.opacity='1';
+}
+
+function renderText(){
+ $('textDisplay').innerHTML=[...target].map((char,index)=>{
+  let cls='';
+  if(index<typed.length){
+   cls=typed[index]===char?'correct':'incorrect';
+  }else if(index===typed.length){
+   cls='current';
+  }
+  return `<span class="${cls}">${char===' '?'&nbsp;':escapeHTML(char)}</span>`;
+ }).join('');
+}
+
+function escapeHTML(char){
+ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]||char;
+}
+
+function startTest(){
+ if(started||finished)return;
+ started=true;
+ startTime=Date.now();
+ interval=setInterval(()=>{
+  const elapsed=(Date.now()-startTime)/1000;
+  remaining=Math.max(0,duration-Math.floor(elapsed));
+  $('timer').textContent=remaining;
+  $('progress').style.width=(elapsed/duration*100)+'%';
+  updateStats();
+  if(elapsed>=duration)finishTest();
+ },100);
+}
+
+function updateStats(){
+ const elapsed=Math.max((Date.now()-startTime)/60000,1/600);
+ const wpm=Math.round((correct/5)/elapsed);
+ const accuracy=typed.length?Math.round(correct/typed.length*100):100;
+
+ $('wpm').textContent=wpm;
+ $('accuracy').innerHTML=accuracy+'<small>%</small>';
+ $('chars').textContent=typed.length;
+}
+
+function handleTyping(){
+ if(finished)return;
+ const value=$('typingInput').value;
+ if(value.length>target.length){
+  $('typingInput').value=value.slice(0,target.length);
+ }
+ typed=$('typingInput').value;
+ if(typed.length>0&&!started)startTest();
+
+ correct=0;
+ errors=0;
+ for(let i=0;i<typed.length;i++){
+  if(typed[i]===target[i])correct++;
+  else errors++;
+ }
+
+ renderText();
+ updateStats();
+
+ if(typed.length>=target.length)finishTest();
+}
+
+function finishTest(){
+ if(finished)return;
+ finished=true;
+ started=false;
+ clearInterval(interval);
+ remaining=0;
+ $('timer').textContent='0';
+ $('progress').style.width='100%';
+ $('typingInput').disabled=true;
+ $('hint').textContent='Test completed. See your results below.';
+
+ const elapsed=duration/60;
+ const wpm=Math.round((correct/5)/elapsed);
+ const accuracy=typed.length?Math.round(correct/typed.length*100):0;
+
+ $('finalWpm').textContent=wpm;
+ $('finalAccuracy').textContent=accuracy+'%';
+ $('finalChars').textContent=typed.length;
+ $('finalErrors').textContent=errors;
+ $('results').classList.add('show');
+
+ if(wpm>bestScore()){
+  localStorage.setItem('typemaster_best',wpm);
+  renderBest();
+  notify('🏆 New personal best!');
+ }
+
+ saveHistory({wpm,accuracy,errors,date:new Date().toLocaleString()});
+ $('results').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function saveHistory(result){
+ let history=JSON.parse(localStorage.getItem('typemaster_history')||'[]');
+ history.unshift(result);
+ history=history.slice(0,5);
+ localStorage.setItem('typemaster_history',JSON.stringify(history));
+ renderHistory();
+}
+
+function renderHistory(){
+ const history=JSON.parse(localStorage.getItem('typemaster_history')||'[]');
+ $('historyList').innerHTML=history.length?history.map((item,i)=>`
+  <div class="history-row">
+   <b>${item.wpm} WPM</b>
+   <span>${item.accuracy}% accuracy</span>
+   <span>${item.errors} errors</span>
+   <span>${escapeHTML(item.date)}</span>
+  </div>
+ `).join(''):'<div class="empty">No tests completed yet. Start your first test!</div>';
+}
+
+$('typingInput').addEventListener('input',handleTyping);
+$('typingArea').onclick=()=>{
+ if(finished)return;
+ $('typingInput').focus();
+};
+
+$('restartBtn').onclick=()=>{
+ initTest();
+ $('typingInput').focus();
+};
+$('againBtn').onclick=()=>{
+ initTest();
+ $('typingInput').focus();
+};
+
+document.querySelectorAll('[data-time]').forEach(btn=>{
+ btn.onclick=()=>{
+  duration=Number(btn.dataset.time);
+  document.querySelectorAll('[data-time]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  initTest();
+ };
+});
+
+$('difficulty').onchange=initTest;
+
+$('themeBtn').onclick=()=>{
+ document.body.classList.toggle('light');
+ const light=document.body.classList.contains('light');
+ localStorage.setItem('typemaster_theme',light?'light':'dark');
+ $('themeBtn').innerHTML=`<i class="fa-solid fa-${light?'sun':'moon'}"></i>`;
+};
+
+if(localStorage.getItem('typemaster_theme')==='light'){
+ document.body.classList.add('light');
+ $('themeBtn').innerHTML='<i class="fa-solid fa-sun"></i>';
+}
+
+renderBest();
+renderHistory();
+initTest();
+</script>
+</body>
+</html>

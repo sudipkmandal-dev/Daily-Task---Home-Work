@@ -1,0 +1,628 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteFlow — Smart Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root {
+  --bg:#f5f6fb; --panel:#fff; --text:#202238;
+  --muted:#85879c; --line:#ececf3; --accent:#7957f5;
+  --soft:#f0ecff; --shadow:0 8px 30px #29204b0a;
+}
+body.dark {
+  --bg:#11121b; --panel:#1b1c29; --text:#f3f1ff;
+  --muted:#9999ae; --line:#303144; --accent:#a38aff;
+  --soft:#30264d; --shadow:0 8px 30px #0003;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Inter,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;transition:.25s;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:255px;background:var(--panel);border-right:1px solid var(--line);
+  padding:25px 18px;display:flex;flex-direction:column;flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 35px}
+.brand-icon{
+  width:40px;height:40px;border-radius:13px;
+  display:grid;place-items:center;color:white;font-size:19px;
+  background:linear-gradient(135deg,#7957f5,#a78bfa);
+  box-shadow:0 5px 15px #7957f544;
+}
+.brand h2{font-size:19px;font-weight:800;letter-spacing:-.7px}
+.brand span{color:var(--accent)}
+.side-label{
+  font-size:10px;letter-spacing:1.4px;color:var(--muted);
+  font-weight:700;padding:0 12px;margin:12px 0;
+}
+.nav-item{
+  display:flex;align-items:center;gap:13px;padding:12px 13px;
+  margin:3px 0;border-radius:10px;color:var(--muted);
+  font-size:13px;font-weight:600;transition:.2s;cursor:pointer;
+}
+.nav-item:hover,.nav-item.active{background:var(--soft);color:var(--accent)}
+.nav-item i{width:17px;text-align:center}
+.nav-item .count{margin-left:auto;font-size:11px}
+.category-dot{width:9px;height:9px;border-radius:50%}
+.sidebar-bottom{margin-top:auto}
+.profile{
+  border-top:1px solid var(--line);padding:18px 5px 0;
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{
+  width:36px;height:36px;border-radius:12px;background:var(--soft);
+  color:var(--accent);display:grid;place-items:center;font-weight:800;
+}
+.profile small{display:block;color:var(--muted);margin-top:3px}
+.main{flex:1;min-width:0;padding:28px 35px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.welcome h1{font-size:25px;letter-spacing:-1px}
+.welcome p{color:var(--muted);font-size:12px;margin-top:6px}
+.actions{display:flex;gap:10px;align-items:center}
+.icon-btn{
+  width:39px;height:39px;border:1px solid var(--line);
+  border-radius:11px;background:var(--panel);color:var(--muted);
+}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent)}
+.primary{
+  background:var(--accent);border:0;color:white;border-radius:10px;
+  padding:12px 17px;font-weight:600;font-size:12px;
+  box-shadow:0 5px 15px #7957f533;
+}
+.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.toolbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin:29px 0 22px;flex-wrap:wrap;
+}
+.search{
+  display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:1px solid var(--line);padding:0 14px;border-radius:11px;
+  width:min(360px,100%);height:43px;
+}
+.search i{color:var(--muted)}
+.search input{border:0;outline:0;background:transparent;color:var(--text);width:100%;font-size:12px}
+.toolbar-right{display:flex;gap:9px;align-items:center}
+.select{
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  border-radius:9px;padding:10px;font-size:11px;outline:none;
+}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.section-heading h3{font-size:15px}
+.section-heading span{color:var(--muted);font-size:11px}
+.notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.note-card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;padding:19px;min-height:190px;
+  cursor:pointer;position:relative;transition:.25s;box-shadow:var(--shadow);
+  border-top:3px solid var(--note-color,#b9a6ff);
+}
+.note-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #29204b12}
+.note-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.note-category{
+  font-size:10px;color:var(--accent);background:var(--soft);
+  padding:6px 9px;border-radius:20px;font-weight:700;
+}
+.note-menu{color:var(--muted);border:0;background:none;padding:5px}
+.note-card h4{font-size:14px;margin-bottom:10px;line-height:1.5}
+.note-preview{
+  color:var(--muted);font-size:11px;line-height:1.8;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:pre-wrap;
+}
+.note-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:18px;padding-top:13px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:10px;
+}
+.note-footer i{margin-right:5px}
+.note-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:9px;color:var(--muted);background:var(--bg);padding:5px 8px;border-radius:5px}
+.pin{color:#e6a23c;margin-right:5px}
+.empty{
+  grid-column:1/-1;text-align:center;padding:65px 15px;
+  color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:15px;
+}
+.empty i{font-size:30px;color:var(--accent);margin-bottom:15px}
+.empty h3{color:var(--text);font-size:16px;margin-bottom:7px}
+.empty p{font-size:12px}
+.list-mode{grid-template-columns:1fr}
+.list-mode .note-card{min-height:auto}
+.list-mode .note-preview{-webkit-line-clamp:2}
+.mobile-menu{display:none}
+
+/* Editor */
+.overlay{
+  display:none;position:fixed;inset:0;background:#08081788;
+  z-index:10;align-items:center;justify-content:center;padding:18px;
+  backdrop-filter:blur(5px);
+}
+.overlay.show{display:flex}
+.editor{
+  background:var(--panel);width:650px;max-width:100%;max-height:92vh;
+  overflow-y:auto;border-radius:18px;padding:25px;
+  box-shadow:0 25px 80px #0003;animation:pop .2s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.editor-head h2{font-size:17px}
+.editor-head small{color:var(--muted);font-size:10px}
+.editor input,.editor textarea,.editor select{
+  width:100%;border:1px solid var(--line);background:var(--bg);
+  color:var(--text);border-radius:9px;padding:13px;outline:none;
+  margin-bottom:13px;font-size:12px;
+}
+.editor input:focus,.editor textarea:focus{border-color:var(--accent)}
+.editor .title-input{font-size:22px;font-weight:700;border:0;background:transparent;padding:8px 0}
+.editor textarea{resize:vertical;min-height:220px;line-height:1.8}
+.editor-label{font-size:11px;color:var(--muted);margin:7px 0}
+.editor-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.editor-footer small{color:var(--muted);font-size:10px}
+.editor-buttons{display:flex;gap:8px}
+.secondary{
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  padding:11px 14px;border-radius:9px;font-size:11px;
+}
+.danger{color:#e35d6a}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+  background:#242239;color:white;padding:12px 20px;border-radius:10px;
+  font-size:12px;opacity:0;transition:.3s;z-index:20;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+@media(max-width:1050px){.notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .sidebar{position:fixed;left:-270px;top:0;bottom:0;z-index:15;transition:.3s}
+  .sidebar.open{left:0;box-shadow:10px 0 40px #0003}
+  .main{padding:22px 16px}
+  .mobile-menu{display:inline-block}
+  .welcome h1{font-size:20px}
+  .welcome p{font-size:10px}
+  .toolbar{align-items:stretch}
+  .search{width:100%}
+  .toolbar-right{justify-content:space-between}
+  .notes-grid{grid-template-columns:1fr}
+  .primary{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-note-sticky"></i></div>
+      <h2>Note<span>Flow.</span></h2>
+    </div>
+
+    <div class="side-label">WORKSPACE</div>
+    <div class="nav-item active" data-filter="all"><i class="fa-solid fa-layer-group"></i> All Notes <span class="count" id="allCount">0</span></div>
+    <div class="nav-item" data-filter="favorites"><i class="fa-solid fa-star"></i> Favorites</div>
+    <div class="nav-item" data-filter="pinned"><i class="fa-solid fa-thumbtack"></i> Pinned</div>
+    <div class="nav-item" data-filter="archive"><i class="fa-solid fa-box-archive"></i> Archive</div>
+
+    <div class="side-label">CATEGORIES</div>
+    <div class="nav-item" data-filter="Personal"><span class="category-dot" style="background:#9b80ff"></span> Personal</div>
+    <div class="nav-item" data-filter="Work"><span class="category-dot" style="background:#42b9c8"></span> Work</div>
+    <div class="nav-item" data-filter="Study"><span class="category-dot" style="background:#edaa55"></span> Study</div>
+    <div class="nav-item" data-filter="Ideas"><span class="category-dot" style="background:#e77d9b"></span> Ideas</div>
+
+    <div class="sidebar-bottom">
+      <div class="nav-item" id="themeBtn"><i class="fa-solid fa-moon"></i> Toggle Theme</div>
+      <div class="nav-item" id="exportBtn"><i class="fa-solid fa-download"></i> Export Backup</div>
+      <label class="nav-item" style="cursor:pointer">
+        <i class="fa-solid fa-upload"></i> Import Backup
+        <input type="file" id="importFile" accept=".json" hidden>
+      </label>
+      <div class="profile">
+        <div class="avatar">N</div>
+        <div><b style="font-size:12px">My Workspace</b><small>Personal account</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="welcome">
+        <h1 id="heading">All Notes</h1>
+        <p>Capture your thoughts. Organize your life. ✨</p>
+      </div>
+      <div class="actions">
+        <button class="icon-btn mobile-menu" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+        <button class="icon-btn" id="themeTop" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <button class="primary" id="newNote"><i class="fa-solid fa-plus"></i> New Note</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search" placeholder="Search your notes...">
+        <span style="font-size:9px;color:var(--muted)">/</span>
+      </div>
+      <div class="toolbar-right">
+        <select class="select" id="sort">
+          <option value="updated">Recently Updated</option>
+          <option value="created">Recently Created</option>
+          <option value="az">Alphabetical (A-Z)</option>
+        </select>
+        <button class="icon-btn" id="viewBtn" title="Toggle view"><i class="fa-solid fa-list"></i></button>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <h3 id="sectionTitle">Your Notes</h3>
+      <span id="noteCount">0 notes</span>
+    </div>
+    <div class="notes-grid" id="notesGrid"></div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="editor">
+    <div class="editor-head">
+      <div><h2 id="editorHeading">Create a new note</h2><small id="saveStatus">Changes save automatically</small></div>
+      <button class="icon-btn" id="closeEditor"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <input class="title-input" id="noteTitle" placeholder="Give your note a title...">
+    <textarea id="noteBody" placeholder="Start writing your thoughts here..."></textarea>
+    <div class="editor-row">
+      <div>
+        <div class="editor-label">Category</div>
+        <select id="noteCategory">
+          <option>Personal</option><option>Work</option><option>Study</option><option>Ideas</option>
+        </select>
+      </div>
+      <div>
+        <div class="editor-label">Note Color</div>
+        <select id="noteColor">
+          <option value="#a78bfa">Violet</option>
+          <option value="#55bfc9">Teal</option>
+          <option value="#f1b65c">Orange</option>
+          <option value="#ed83a2">Pink</option>
+          <option value="#69b98c">Green</option>
+          <option value="#7ca8ef">Blue</option>
+        </select>
+      </div>
+    </div>
+    <div class="editor-label">Tags (comma separated)</div>
+    <input id="noteTags" placeholder="e.g. important, project, ideas">
+    <div class="editor-footer">
+      <small id="wordCount">0 words · 0 characters</small>
+      <div class="editor-buttons">
+        <button class="secondary danger hidden" id="deleteNote">Delete</button>
+        <button class="secondary" id="cancelEditor">Cancel</button>
+        <button class="primary" id="saveNote">Save Note</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'noteflow_notes_v1';
+
+let notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let activeFilter = 'all';
+let currentId = null;
+let listMode = false;
+let autoTimer = null;
+
+const now = () => new Date().toISOString();
+const saveData = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 2200);
+}
+
+function dateLabel(date) {
+  return new Date(date).toLocaleDateString('en-IN', {
+    day:'numeric', month:'short', year:'numeric'
+  });
+}
+
+function getVisibleNotes() {
+  let result = notes.filter(n => {
+    if (activeFilter === 'all') return !n.archived;
+    if (activeFilter === 'favorites') return n.favorite && !n.archived;
+    if (activeFilter === 'pinned') return n.pinned && !n.archived;
+    if (activeFilter === 'archive') return n.archived;
+    return n.category === activeFilter && !n.archived;
+  });
+
+  const query = $('search').value.toLowerCase().trim();
+  if (query) {
+    result = result.filter(n =>
+      (n.title + ' ' + n.body + ' ' + n.tags.join(' ')).toLowerCase().includes(query)
+    );
+  }
+
+  const sort = $('sort').value;
+  result.sort((a,b) => {
+    if (a.pinned !== b.pinned && activeFilter !== 'pinned')
+      return Number(b.pinned) - Number(a.pinned);
+    if (sort === 'az') return a.title.localeCompare(b.title);
+    return new Date(b[sort]) - new Date(a[sort]);
+  });
+  return result;
+}
+
+function render() {
+  const result = getVisibleNotes();
+  const grid = $('notesGrid');
+  $('allCount').textContent = notes.filter(n => !n.archived).length;
+  $('noteCount').textContent = result.length + (result.length === 1 ? ' note' : ' notes');
+  $('sectionTitle').textContent = result.length ? 'Your Notes' : 'Nothing here yet';
+  grid.classList.toggle('list-mode', listMode);
+
+  if (!result.length) {
+    grid.innerHTML = `<div class="empty">
+      <i class="fa-regular fa-note-sticky"></i>
+      <h3>No notes found</h3>
+      <p>Create a new note or try a different search.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = result.map(n => `
+    <article class="note-card" style="--note-color:${n.color}" data-id="${n.id}">
+      <div class="note-top">
+        <span class="note-category">${escapeHTML(n.category)}</span>
+        <button class="note-menu" data-action="menu" title="Note actions">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+      </div>
+      <h4>${n.pinned ? '<i class="fa-solid fa-thumbtack pin"></i>' : ''}
+      ${n.favorite ? '<i class="fa-solid fa-star" style="color:#e9ac47;font-size:10px"></i> ' : ''}
+      ${escapeHTML(n.title || 'Untitled Note')}</h4>
+      <p class="note-preview">${escapeHTML(n.body || 'No content yet...')}</p>
+      <div class="note-tags">${n.tags.slice(0,3).map(t => `<span class="tag">#${escapeHTML(t)}</span>`).join('')}</div>
+      <div class="note-footer">
+        <span><i class="fa-regular fa-clock"></i>${dateLabel(n.updated)}</span>
+        <span>${n.body.trim() ? n.body.trim().split(/\s+/).length : 0} words</span>
+      </div>
+    </article>`).join('');
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[char]);
+}
+
+function openEditor(id = null) {
+  currentId = id;
+  const note = notes.find(n => n.id === id);
+  $('editorHeading').textContent = note ? 'Edit your note' : 'Create a new note';
+  $('noteTitle').value = note?.title || '';
+  $('noteBody').value = note?.body || '';
+  $('noteCategory').value = note?.category || 'Personal';
+  $('noteColor').value = note?.color || '#a78bfa';
+  $('noteTags').value = note?.tags.join(', ') || '';
+  $('deleteNote').classList.toggle('hidden', !note);
+  $('saveStatus').textContent = 'Changes save automatically';
+  updateWordCount();
+  $('overlay').classList.add('show');
+  $('noteTitle').focus();
+}
+
+function closeEditor() {
+  clearTimeout(autoTimer);
+  $('overlay').classList.remove('show');
+  currentId = null;
+}
+
+function collectNote() {
+  return {
+    title: $('noteTitle').value.trim(),
+    body: $('noteBody').value,
+    category: $('noteCategory').value,
+    color: $('noteColor').value,
+    tags: $('noteTags').value.split(',').map(t => t.trim()).filter(Boolean)
+  };
+}
+
+function saveCurrent(showMessage = true) {
+  const data = collectNote();
+  if (!data.title && !data.body.trim()) {
+    if (showMessage) toast('Please write something first.');
+    return false;
+  }
+
+  const timestamp = now();
+  if (currentId) {
+    const note = notes.find(n => n.id === currentId);
+    if (!note) return false;
+    Object.assign(note, data, {updated:timestamp});
+  } else {
+    const note = {
+      id: crypto.randomUUID(), ...data,
+      created:timestamp, updated:timestamp,
+      pinned:false, favorite:false, archived:false
+    };
+    notes.unshift(note);
+    currentId = note.id;
+    $('deleteNote').classList.remove('hidden');
+    $('editorHeading').textContent = 'Edit your note';
+  }
+  saveData();
+  $('saveStatus').textContent = '✓ Saved just now';
+  render();
+  if (showMessage) toast('Note saved successfully!');
+  return true;
+}
+
+function autoSave() {
+  updateWordCount();
+  clearTimeout(autoTimer);
+  $('saveStatus').textContent = 'Saving...';
+  autoTimer = setTimeout(() => {
+    if (currentId || $('noteTitle').value || $('noteBody').value.trim()) {
+      saveCurrent(false);
+    }
+  }, 700);
+}
+
+function updateWordCount() {
+  const text = $('noteBody').value;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  $('wordCount').textContent = `${words} words · ${text.length} characters`;
+}
+
+function deleteCurrent() {
+  if (!currentId) return;
+  if (!confirm('Move this note to Trash?')) return;
+  notes = notes.filter(n => n.id !== currentId);
+  saveData(); closeEditor(); render(); toast('Note deleted.');
+}
+
+function noteAction(id, action) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  if (action === 'menu') {
+    const choice = prompt(
+      'Choose action:\n1. Pin / Unpin\n2. Favorite / Unfavorite\n3. Archive / Unarchive\n4. Delete'
+    );
+    if (choice === '1') note.pinned = !note.pinned;
+    else if (choice === '2') note.favorite = !note.favorite;
+    else if (choice === '3') note.archived = !note.archived;
+    else if (choice === '4') {
+      if (!confirm('Delete this note?')) return;
+      notes = notes.filter(n => n.id !== id);
+    } else return;
+    saveData(); render(); toast('Note updated.');
+  }
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const dark = document.body.classList.contains('dark');
+  localStorage.setItem('noteflow_theme', dark ? 'dark' : 'light');
+  $('themeBtn').innerHTML = `<i class="fa-solid fa-${dark ? 'sun' : 'moon'}"></i> Toggle Theme`;
+  $('themeTop').innerHTML = `<i class="fa-solid fa-${dark ? 'sun' : 'moon'}"></i>`;
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(notes, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'noteflow-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup exported!');
+}
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data) || !data.every(n =>
+        n && typeof n.id === 'string' && typeof n.body === 'string' &&
+        Array.isArray(n.tags)
+      )) throw new Error('Invalid format');
+      if (!confirm('Import and replace your current notes?')) return;
+      notes = data;
+      saveData(); render(); toast('Backup imported!');
+    } catch {
+      toast('Invalid backup file.');
+    }
+    $('importFile').value = '';
+  };
+  reader.readAsText(file);
+}
+
+// Events
+$('newNote').onclick = () => openEditor();
+$('closeEditor').onclick = closeEditor;
+$('cancelEditor').onclick = closeEditor;
+$('saveNote').onclick = () => { if (saveCurrent()) closeEditor(); };
+$('deleteNote').onclick = deleteCurrent;
+$('themeBtn').onclick = toggleTheme;
+$('themeTop').onclick = toggleTheme;
+$('exportBtn').onclick = exportBackup;
+$('importFile').onchange = e => {
+  if (e.target.files[0]) importBackup(e.target.files[0]);
+};
+$('search').oninput = render;
+$('sort').onchange = render;
+$('viewBtn').onclick = () => {
+  listMode = !listMode;
+  $('viewBtn').innerHTML = `<i class="fa-solid fa-${listMode ? 'grip' : 'list'}"></i>`;
+  render();
+};
+$('menuBtn').onclick = () => $('sidebar').classList.toggle('open');
+
+document.querySelectorAll('.nav-item[data-filter]').forEach(item => {
+  item.onclick = () => {
+    activeFilter = item.dataset.filter;
+    $('heading').textContent = activeFilter === 'all' ? 'All Notes' :
+      activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1);
+    document.querySelectorAll('.nav-item[data-filter]').forEach(el =>
+      el.classList.toggle('active', el === item)
+    );
+    $('sidebar').classList.remove('open');
+    render();
+  };
+});
+
+['noteTitle','noteBody','noteTags'].forEach(id => $(id).addEventListener('input', autoSave));
+['noteCategory','noteColor'].forEach(id => $(id).addEventListener('change', autoSave));
+
+$('notesGrid').addEventListener('click', e => {
+  const card = e.target.closest('.note-card');
+  if (!card) return;
+  const id = card.dataset.id;
+  const action = e.target.closest('[data-action]')?.dataset.action;
+  if (action) noteAction(id, action);
+  else openEditor(id);
+});
+
+$('overlay').addEventListener('click', e => {
+  if (e.target === $('overlay')) closeEditor();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeEditor();
+  if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+    e.preventDefault(); $('search').focus();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+    e.preventDefault(); openEditor();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    if (!$('overlay').classList.contains('show')) return;
+    if (saveCurrent()) toast('Saved!');
+  }
+});
+
+// Initialize
+if (localStorage.getItem('noteflow_theme') === 'dark') {
+  document.body.classList.add('dark');
+}
+toggleThemeIcon();
+
+function toggleThemeIcon() {
+  const dark = document.body.classList.contains('dark');
+  $('themeBtn').innerHTML = `<i class="fa-solid fa-${dark ? 'sun' : 'moon'}"></i> Toggle Theme`;
+  $('themeTop').innerHTML = `<i class="fa-solid fa-${dark ? 'sun' : 'moon'}"></i>`;
+}
+
+render();
+</script>
+</body>
+</html>
