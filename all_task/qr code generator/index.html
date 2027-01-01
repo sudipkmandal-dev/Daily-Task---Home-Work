@@ -229,7 +229,7 @@ nav {
   font-weight:700;
 }
 
-/* FIX: QR wrapper — keep it square, no clipping, with padding for quiet zone */
+/* ===== QR PREVIEW FIX ===== */
 .qr-wrapper {
   width:280px;
   height:280px;
@@ -240,26 +240,34 @@ nav {
   background:#ffffff;
   border-radius:15px;
   padding:14px;
-  overflow:visible; /* was hidden — that clipped the QR */
+  overflow:hidden;
+  position:relative;
 }
 
-/* FIX: make the SVG/canvas fit fully inside, never overflow */
 #qrCanvas {
   width:100%;
   height:100%;
   display:flex;
   align-items:center;
   justify-content:center;
+  overflow:hidden;
 }
+
+/* Force the generated SVG/canvas to scale down cleanly inside wrapper */
+#qrCanvas svg,
 #qrCanvas canvas,
-#qrCanvas img,
-#qrCanvas svg {
+#qrCanvas img {
   display:block;
-  width:100% !important;
-  height:100% !important;
-  max-width:100%;
-  max-height:100%;
-  object-fit:contain; /* ensures whole QR is visible, never cropped */
+  max-width:100% !important;
+  max-height:100% !important;
+  width:auto !important;
+  height:auto !important;
+  margin:auto;
+}
+
+/* When library sets inline width/height, scale to fit */
+#qrCanvas > * {
+  transform-origin:center center;
 }
 
 .placeholder {
@@ -679,6 +687,52 @@ function getQRData() {
   }
 }
 
+// ===== FIX: fit the generated SVG exactly inside the wrapper =====
+function fitQRIntowrapper() {
+  const host = $("qrCanvas");
+  const svg = host.querySelector("svg");
+  const canvas = host.querySelector("canvas");
+  const img = host.querySelector("img");
+  const el = svg || canvas || img;
+  if (!el) return;
+
+  const box = $("qrWrapper");
+  const pad = 14;
+  const availW = box.clientWidth - pad * 2;
+  const availH = box.clientHeight - pad * 2;
+
+  // Read intrinsic size from SVG viewBox or width/height
+  let w = availW, h = availH;
+  if (svg) {
+    const vb = svg.getAttribute("viewBox");
+    if (vb) {
+      const parts = vb.split(/\s+/).map(Number);
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+        w = parts[2];
+        h = parts[3];
+      }
+    } else {
+      const iw = parseFloat(svg.getAttribute("width")) || availW;
+      const ih = parseFloat(svg.getAttribute("height")) || availH;
+      w = iw; h = ih;
+    }
+  } else {
+    w = el.width || availW;
+    h = el.height || availH;
+  }
+
+  const scale = Math.min(availW / w, availH / h);
+
+  // Let CSS handle it via inline styles for cross-browser reliability
+  el.style.width = (w * scale) + "px";
+  el.style.height = (h * scale) + "px";
+  el.style.maxWidth = "none";
+  el.style.maxHeight = "none";
+  el.style.display = "block";
+  el.style.margin = "auto";
+  if (svg) svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+}
+
 // GENERATE QR
 function generateQR() {
   const data = getQRData();
@@ -704,7 +758,7 @@ function generateQR() {
     height: size,
     type: "svg",
     data: data,
-    margin: 16,              // proper quiet zone for scanning
+    margin: 16,
     qrOptions: {
       errorCorrectionLevel: errorLevel
     },
@@ -730,6 +784,12 @@ function generateQR() {
   $("placeholder").classList.add("hidden");
 
   qrCode.append($("qrCanvas"));
+
+  // Fit SVG/Canvas inside wrapper after render
+  requestAnimationFrame(() => {
+    fitQRIntowrapper();
+    setTimeout(fitQRIntowrapper, 60);
+  });
 
   $("qrWrapper").style.background = background;
   $("previewName").textContent =
@@ -885,6 +945,11 @@ $("resetBtn").addEventListener("click", () => {
 });
 
 $("generateBtn").addEventListener("click", generateQR);
+
+// Re-fit QR on window resize
+window.addEventListener("resize", () => {
+  if (qrGenerated) fitQRIntowrapper();
+});
 
 // LIVE REGENERATION
 let liveTimer;
