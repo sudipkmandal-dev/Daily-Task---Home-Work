@@ -228,19 +228,40 @@ nav {
   text-transform:uppercase;letter-spacing:1.5px;
   font-weight:700;
 }
+
+/* FIX: QR wrapper — keep it square, no clipping, with padding for quiet zone */
 .qr-wrapper {
-  width:260px;height:260px;
+  width:280px;
+  height:280px;
   margin:23px auto;
-  display:grid;place-items:center;
-  background:white;border-radius:15px;
-  padding:12px;overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#ffffff;
+  border-radius:15px;
+  padding:14px;
+  overflow:visible; /* was hidden — that clipped the QR */
 }
-#qrCanvas { width:100%;height:100%; display:grid; place-items:center; }
-#qrCanvas canvas,#qrCanvas img,#qrCanvas svg {
-  max-width:100%;max-height:100%;
-  width:100%;height:auto;
+
+/* FIX: make the SVG/canvas fit fully inside, never overflow */
+#qrCanvas {
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#qrCanvas canvas,
+#qrCanvas img,
+#qrCanvas svg {
   display:block;
+  width:100% !important;
+  height:100% !important;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain; /* ensures whole QR is visible, never cropped */
 }
+
 .placeholder {
   color:#64748b;font-size:12px;
   line-height:1.6;padding:25px;
@@ -311,7 +332,7 @@ footer span { color:#a78bfa; }
   .panel { padding:17px; }
   .type-tabs { gap:5px; }
   .type-btn { font-size:10px;padding:10px 2px; }
-  .qr-wrapper { width:230px;height:230px; }
+  .qr-wrapper { width:230px; height:230px; }
   .feature-grid { grid-template-columns:1fr; }
   .actions { flex-direction:column; }
   .two-fields { gap:9px; }
@@ -613,7 +634,6 @@ function getQRData() {
 
       try {
         const parsed = new URL(value);
-        // must have a dot in hostname (e.g. example.com) and no spaces
         if (!parsed.hostname || !parsed.hostname.includes(".") || /\s/.test(parsed.hostname)) {
           return null;
         }
@@ -679,13 +699,12 @@ function generateQR() {
   const style = $("qrStyle").value;
   const errorLevel = $("errorLevel").value;
 
-  // Always render SVG in preview; exports handle PNG conversion themselves.
   qrCode = new QRCodeStyling({
     width: size,
     height: size,
     type: "svg",
     data: data,
-    margin: 12, // quiet zone so scanners can read it
+    margin: 16,              // proper quiet zone for scanning
     qrOptions: {
       errorCorrectionLevel: errorLevel
     },
@@ -728,7 +747,7 @@ function generateQR() {
   toast("QR Code generated successfully!");
 }
 
-// Generic download helper (creates its own QR instance in the requested format)
+// Generic download helper
 async function downloadQR(extension) {
   const data = getQRData();
   if (!data) {
@@ -747,7 +766,7 @@ async function downloadQR(extension) {
     height: size,
     type: extension === "svg" ? "svg" : "canvas",
     data: data,
-    margin: 12,
+    margin: 16,
     qrOptions: { errorCorrectionLevel: errorLevel },
     dotsOptions: {
       color: color,
@@ -767,10 +786,7 @@ async function downloadQR(extension) {
   }
 }
 
-// DOWNLOAD PNG
 $("downloadPng").addEventListener("click", () => downloadQR("png"));
-
-// DOWNLOAD SVG
 $("downloadSvg").addEventListener("click", () => downloadQR("svg"));
 
 // COPY IMAGE
@@ -793,7 +809,7 @@ $("copyBtn").addEventListener("click", async () => {
       height: size,
       type: "canvas",
       data: data,
-      margin: 12,
+      margin: 16,
       qrOptions: { errorCorrectionLevel: errorLevel },
       dotsOptions: {
         color: color,
@@ -807,7 +823,6 @@ $("copyBtn").addEventListener("click", async () => {
     const raw = await copyQR.getRawData("png");
     if (!raw) throw new Error("Image unavailable");
 
-    // Ensure it's a proper Blob with image/png type
     const blob = raw instanceof Blob
       ? raw
       : new Blob([raw], { type: "image/png" });
@@ -869,7 +884,6 @@ $("resetBtn").addEventListener("click", () => {
   toast("All settings have been reset!");
 });
 
-// GENERATE BUTTON
 $("generateBtn").addEventListener("click", generateQR);
 
 // LIVE REGENERATION
@@ -887,7 +901,6 @@ function scheduleLive() {
     if (data) {
       generateQR();
     } else {
-      // invalid data → clear preview so stale QR isn't shown
       clearPreview();
     }
   }, 400);
