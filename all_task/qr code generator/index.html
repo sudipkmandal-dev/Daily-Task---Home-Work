@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -236,9 +235,10 @@ nav {
   background:white;border-radius:15px;
   padding:12px;overflow:hidden;
 }
-#qrCanvas { width:100%;height:100%; }
-#qrCanvas canvas,#qrCanvas img {
+#qrCanvas { width:100%;height:100%; display:grid; place-items:center; }
+#qrCanvas canvas,#qrCanvas img,#qrCanvas svg {
   max-width:100%;max-height:100%;
+  width:100%;height:auto;
   display:block;
 }
 .placeholder {
@@ -561,6 +561,7 @@ const $ = id => document.getElementById(id);
 let currentType = "text";
 let qrCode = null;
 let qrGenerated = false;
+let lastData = null;
 
 const fields = [
   "textInput","urlInput","emailInput","emailSubject",
@@ -612,7 +613,8 @@ function getQRData() {
 
       try {
         const parsed = new URL(value);
-        if (!parsed.hostname.includes(".") || !parsed.hostname.includes(".")) {
+        // must have a dot in hostname (e.g. example.com) and no spaces
+        if (!parsed.hostname || !parsed.hostname.includes(".") || /\s/.test(parsed.hostname)) {
           return null;
         }
       } catch {
@@ -650,7 +652,7 @@ function getQRData() {
       if (security !== "nopass" && !password) return null;
 
       const escapeWifi = value =>
-        value.replace(/([\\;,:"])/g, "\\$1");
+        String(value).replace(/([\\;,":])/g, "\\$1");
 
       return `WIFI:T:${security};S:${escapeWifi(ssid)};P:${escapeWifi(password)};H:${hidden ? "true" : "false"};;`;
     }
@@ -677,18 +679,19 @@ function generateQR() {
   const style = $("qrStyle").value;
   const errorLevel = $("errorLevel").value;
 
+  // Always render SVG in preview; exports handle PNG conversion themselves.
   qrCode = new QRCodeStyling({
     width: size,
     height: size,
     type: "svg",
     data: data,
-    margin: 8,
+    margin: 12, // quiet zone so scanners can read it
     qrOptions: {
       errorCorrectionLevel: errorLevel
     },
     dotsOptions: {
       color: color,
-      type: style
+      type: style === "square" ? "square" : style
     },
     backgroundOptions: {
       color: background
@@ -721,51 +724,101 @@ function generateQR() {
   $("copyBtn").disabled = false;
 
   qrGenerated = true;
+  lastData = data;
   toast("QR Code generated successfully!");
 }
 
-// DOWNLOAD PNG
-$("downloadPng").addEventListener("click", async () => {
-  if (!qrCode) return;
-  try {
-    await qrCode.download({
-      name: "qr-studio",
-      extension: "png"
-    });
-    toast("PNG download started!");
-  } catch {
-    toast("Unable to download PNG.");
+// Generic download helper (creates its own QR instance in the requested format)
+async function downloadQR(extension) {
+  const data = getQRData();
+  if (!data) {
+    toast("Please enter valid information!");
+    return;
   }
-});
+
+  const size = Number($("qrSize").value);
+  const color = $("qrColor").value;
+  const background = $("bgColor").value;
+  const style = $("qrStyle").value;
+  const errorLevel = $("errorLevel").value;
+
+  const exportQR = new QRCodeStyling({
+    width: size,
+    height: size,
+    type: extension === "svg" ? "svg" : "canvas",
+    data: data,
+    margin: 12,
+    qrOptions: { errorCorrectionLevel: errorLevel },
+    dotsOptions: {
+      color: color,
+      type: style === "square" ? "square" : style
+    },
+    backgroundOptions: { color: background },
+    cornersSquareOptions: { color: color, type: "extra-rounded" },
+    cornersDotOptions: { color: color, type: "dot" }
+  });
+
+  try {
+    await exportQR.download({ name: "qr-studio", extension: extension });
+    toast(extension.toUpperCase() + " download started!");
+  } catch (err) {
+    console.error(err);
+    toast("Unable to download " + extension.toUpperCase() + ".");
+  }
+}
+
+// DOWNLOAD PNG
+$("downloadPng").addEventListener("click", () => downloadQR("png"));
 
 // DOWNLOAD SVG
-$("downloadSvg").addEventListener("click", async () => {
-  if (!qrCode) return;
-  try {
-    await qrCode.download({
-      name: "qr-studio",
-      extension: "svg"
-    });
-    toast("SVG download started!");
-  } catch {
-    toast("Unable to download SVG.");
-  }
-});
+$("downloadSvg").addEventListener("click", () => downloadQR("svg"));
 
 // COPY IMAGE
 $("copyBtn").addEventListener("click", async () => {
-  if (!qrCode) return;
+  const data = getQRData();
+  if (!data) {
+    toast("Please enter valid information!");
+    return;
+  }
 
   try {
-    const blob = await qrCode.getRawData("png");
-    if (!blob) throw new Error("Image unavailable");
+    const size = Number($("qrSize").value);
+    const color = $("qrColor").value;
+    const background = $("bgColor").value;
+    const style = $("qrStyle").value;
+    const errorLevel = $("errorLevel").value;
+
+    const copyQR = new QRCodeStyling({
+      width: size,
+      height: size,
+      type: "canvas",
+      data: data,
+      margin: 12,
+      qrOptions: { errorCorrectionLevel: errorLevel },
+      dotsOptions: {
+        color: color,
+        type: style === "square" ? "square" : style
+      },
+      backgroundOptions: { color: background },
+      cornersSquareOptions: { color: color, type: "extra-rounded" },
+      cornersDotOptions: { color: color, type: "dot" }
+    });
+
+    const raw = await copyQR.getRawData("png");
+    if (!raw) throw new Error("Image unavailable");
+
+    // Ensure it's a proper Blob with image/png type
+    const blob = raw instanceof Blob
+      ? raw
+      : new Blob([raw], { type: "image/png" });
 
     await navigator.clipboard.write([
       new ClipboardItem({ "image/png": blob })
     ]);
 
     toast("QR image copied successfully!");
-  } catch {
+  } catch (err) {
+    console.error(err);
     toast("Copy not supported. Try downloading PNG instead.");
   }
 });
@@ -774,6 +827,7 @@ $("copyBtn").addEventListener("click", async () => {
 function clearPreview() {
   qrCode = null;
   qrGenerated = false;
+  lastData = null;
 
   $("qrCanvas").innerHTML = "";
   $("qrCanvas").classList.add("hidden");
@@ -825,18 +879,23 @@ const liveFields = [
   "qrSize", "qrStyle", "qrColor", "bgColor", "errorLevel"
 ];
 
-liveFields.forEach(id => {
-  $(id).addEventListener("input", () => {
-    if (!qrGenerated) return;
-    clearTimeout(liveTimer);
-    liveTimer = setTimeout(generateQR, 500);
-  });
+function scheduleLive() {
+  if (!qrGenerated) return;
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => {
+    const data = getQRData();
+    if (data) {
+      generateQR();
+    } else {
+      // invalid data → clear preview so stale QR isn't shown
+      clearPreview();
+    }
+  }, 400);
+}
 
-  $(id).addEventListener("change", () => {
-    if (!qrGenerated) return;
-    clearTimeout(liveTimer);
-    liveTimer = setTimeout(generateQR, 300);
-  });
+liveFields.forEach(id => {
+  $(id).addEventListener("input", scheduleLive);
+  $(id).addEventListener("change", scheduleLive);
 });
 </script>
 
