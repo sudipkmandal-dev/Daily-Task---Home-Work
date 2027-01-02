@@ -74,6 +74,9 @@ nav::after {
   justify-content:space-between;
   align-items:center;
   width:100%;
+  /* logo ke aro left e ante extra left padding */
+  padding-left:6px;
+  padding-right:6px;
 }
 .logo {
   display:flex;
@@ -84,6 +87,7 @@ nav::after {
   font-weight:700;
   letter-spacing:-.5px;
   cursor:default;
+  margin-left:-4px; /* logo ekdom left e */
 }
 .logo-icon {
   width:42px;
@@ -341,7 +345,6 @@ nav::after {
   overflow:hidden;
 }
 
-/* Force the generated SVG/canvas to scale down cleanly inside wrapper */
 #qrCanvas svg,
 #qrCanvas canvas,
 #qrCanvas img {
@@ -353,7 +356,6 @@ nav::after {
   margin:auto;
 }
 
-/* When library sets inline width/height, scale to fit */
 #qrCanvas > * {
   transform-origin:center center;
 }
@@ -547,11 +549,8 @@ footer span { color:#a78bfa; }
         <div class="field">
           <label>QR Size</label>
           <select id="qrSize">
-            <option value="200">Small (200px)</option>
-            <option value="300" selected>Medium (300px)</option>
-            <option value="400">Large (400px)</option>
-            <option value="600">HD (600px)</option>
-            <option value="1000">Ultra HD (1000px)</option>
+            <option value="200" selected>Small (200px)</option>
+            <option value="250">Medium (250px)</option>
           </select>
         </div>
         <div class="field">
@@ -789,7 +788,6 @@ function fitQRIntowrapper() {
   const availW = box.clientWidth - pad * 2;
   const availH = box.clientHeight - pad * 2;
 
-  // Read intrinsic size from SVG viewBox or width/height
   let w = availW, h = availH;
   if (svg) {
     const vb = svg.getAttribute("viewBox");
@@ -811,7 +809,6 @@ function fitQRIntowrapper() {
 
   const scale = Math.min(availW / w, availH / h);
 
-  // Let CSS handle it via inline styles for cross-browser reliability
   el.style.width = (w * scale) + "px";
   el.style.height = (h * scale) + "px";
   el.style.maxWidth = "none";
@@ -873,7 +870,6 @@ function generateQR() {
 
   qrCode.append($("qrCanvas"));
 
-  // Fit SVG/Canvas inside wrapper after render
   requestAnimationFrame(() => {
     fitQRIntowrapper();
     setTimeout(fitQRIntowrapper, 60);
@@ -1013,7 +1009,7 @@ $("resetBtn").addEventListener("click", () => {
 
   $("wifiSecurity").value = "WPA";
   $("wifiHidden").checked = false;
-  $("qrSize").value = "300";
+  $("qrSize").value = "200";
   $("qrStyle").value = "square";
   $("qrColor").value = "#111827";
   $("bgColor").value = "#ffffff";
