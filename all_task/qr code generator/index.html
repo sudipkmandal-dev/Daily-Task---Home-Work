@@ -27,6 +27,8 @@ body {
   font-family:'DM Sans',sans-serif;
   min-height:100vh;
   overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
 }
 body::before {
   content:"";
@@ -74,7 +76,6 @@ nav::after {
   justify-content:space-between;
   align-items:center;
   width:100%;
-  /* logo ke aro left e ante extra left padding */
   padding-left:6px;
   padding-right:6px;
 }
@@ -87,7 +88,7 @@ nav::after {
   font-weight:700;
   letter-spacing:-.5px;
   cursor:default;
-  margin-left:-4px; /* logo ekdom left e */
+  margin-left:-4px;
 }
 .logo-icon {
   width:42px;
@@ -402,12 +403,183 @@ nav::after {
 .feature-icon { font-size:22px;margin-bottom:12px; }
 .feature h3 { font-size:13px;margin-bottom:7px; }
 .feature p { color:var(--muted);font-size:11px;line-height:1.7; }
-footer {
-  border-top:1px solid var(--border);
-  padding:23px 0;text-align:center;
-  color:var(--muted);font-size:11px;
+
+/* ===== PREMIUM FOOTER ===== */
+footer.premium-footer {
+  position:relative;
+  margin-top:40px;
+  background:rgba(8,11,20,.72);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-top:1px solid rgba(255,255,255,.07);
+  box-shadow:0 -8px 30px rgba(0,0,0,.35);
+  overflow:hidden;
 }
-footer span { color:#a78bfa; }
+footer.premium-footer::before {
+  content:"";
+  position:absolute;
+  left:0;right:0;top:-1px;
+  height:1px;
+  background:linear-gradient(90deg,
+    transparent 0%,
+    rgba(139,92,246,.6) 20%,
+    rgba(34,211,238,.6) 50%,
+    rgba(139,92,246,.6) 80%,
+    transparent 100%);
+  opacity:.8;
+}
+footer.premium-footer::after {
+  content:"";
+  position:absolute;
+  width:420px;height:420px;
+  bottom:-260px;right:-120px;
+  background:#7038ff;
+  filter:blur(160px);
+  opacity:.12;
+  pointer-events:none;
+}
+.footer-top {
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  gap:32px;
+  padding:46px 0 34px;
+  position:relative;
+  z-index:1;
+}
+.footer-brand .logo {
+  margin-bottom:16px;
+  margin-left:0;
+}
+.footer-brand p {
+  color:var(--muted);
+  font-size:12.5px;
+  line-height:1.8;
+  max-width:320px;
+}
+.footer-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:18px;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:1.1px;
+  color:#e9e3ff;
+  background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(34,211,238,.1));
+  border:1px solid rgba(139,92,246,.4);
+  padding:7px 14px;
+  border-radius:30px;
+  box-shadow:0 4px 18px rgba(139,92,246,.2);
+}
+.footer-badge::before {
+  content:"";
+  width:6px;height:6px;
+  border-radius:50%;
+  background:#4ade80;
+  box-shadow:0 0 8px #4ade80;
+}
+.footer-col h4 {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  color:#c4b5fd;
+  margin-bottom:16px;
+}
+.footer-col ul {
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.footer-col ul li a {
+  color:var(--muted);
+  text-decoration:none;
+  font-size:12.5px;
+  transition:.2s;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.footer-col ul li a::before {
+  content:"▸";
+  color:rgba(139,92,246,.6);
+  font-size:10px;
+  transition:.2s;
+}
+.footer-col ul li a:hover {
+  color:#f4f6ff;
+  transform:translateX(3px);
+}
+.footer-col ul li a:hover::before {
+  color:#22d3ee;
+}
+.footer-social {
+  display:flex;
+  gap:10px;
+  margin-top:6px;
+}
+.footer-social a {
+  width:38px;height:38px;
+  display:grid;place-items:center;
+  border-radius:11px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  text-decoration:none;
+  font-size:16px;
+  transition:.25s;
+  position:relative;
+  overflow:hidden;
+}
+.footer-social a:hover {
+  color:white;
+  border-color:rgba(139,92,246,.6);
+  background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(34,211,238,.15));
+  transform:translateY(-3px);
+  box-shadow:0 8px 22px rgba(139,92,246,.35);
+}
+.footer-bottom {
+  position:relative;
+  z-index:1;
+  border-top:1px solid rgba(255,255,255,.07);
+  padding:18px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:11.5px;
+}
+.footer-bottom .heart {
+  color:#f472b6;
+  filter:drop-shadow(0 0 6px rgba(244,114,182,.6));
+  animation:heartBeat 1.8s ease-in-out infinite;
+  display:inline-block;
+}
+@keyframes heartBeat {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.18); }
+}
+.footer-bottom .brand-accent {
+  background:linear-gradient(90deg,#a78bfa,#22d3ee);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  font-weight:700;
+}
+.footer-bottom .foot-links {
+  display:flex;
+  gap:18px;
+}
+.footer-bottom .foot-links a {
+  color:var(--muted);
+  text-decoration:none;
+  transition:.2s;
+}
+.footer-bottom .foot-links a:hover { color:#c4b5fd; }
 
 .toast {
   position:fixed;bottom:25px;left:50%;
@@ -423,6 +595,8 @@ footer span { color:#a78bfa; }
 @media(max-width:800px) {
   .workspace { grid-template-columns:1fr; }
   .preview-panel { position:static; }
+  .footer-top { grid-template-columns:1fr 1fr; gap:26px; }
+  .footer-brand { grid-column:1 / -1; }
 }
 @media(max-width:500px) {
   .hero { padding:43px 0 30px; }
@@ -434,6 +608,8 @@ footer span { color:#a78bfa; }
   .feature-grid { grid-template-columns:1fr; }
   .actions { flex-direction:column; }
   .two-fields { gap:9px; }
+  .footer-top { grid-template-columns:1fr; padding:34px 0 26px; }
+  .footer-bottom { flex-direction:column; text-align:center; }
 }
 </style>
 </head>
@@ -663,11 +839,58 @@ footer span { color:#a78bfa; }
   </div>
 </section>
 
-<footer>
+<!-- ===== PREMIUM FOOTER ===== -->
+<footer class="premium-footer">
   <div class="container">
-    Made with <span>♥</span> by QR Studio · Free QR Code Generator
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-icon">▦</div>
+          QR<span>Studio</span>
+        </div>
+        <p>
+          Generate beautiful, customizable QR codes in seconds.
+          Fast, secure and completely free for everyone.
+        </p>
+        <div class="footer-badge">✦ 100% FREE FOREVER</div>
+      </div>
+
+      <div class="footer-col">
+        <h4>QR Types</h4>
+        <ul>
+          <li><a href="#">Text QR</a></li>
+          <li><a href="#">Website URL</a></li>
+          <li><a href="#">Email QR</a></li>
+          <li><a href="#">Phone QR</a></li>
+          <li><a href="#">Wi-Fi QR</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <div class="footer-social">
+          <a href="#" aria-label="Twitter">𝕏</a>
+          <a href="#" aria-label="Instagram">◎</a>
+          <a href="#" aria-label="GitHub">⌘</a>
+          <a href="#" aria-label="Email">✉</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>
+        © 2025 <span class="brand-accent">QR Studio</span> · Made with
+        <span class="heart">♥</span> for the web
+      </div>
+      <div class="foot-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Support</a>
+      </div>
+    </div>
   </div>
 </footer>
+<!-- ===== END PREMIUM FOOTER ===== -->
 
 <div class="toast" id="toast"></div>
 
